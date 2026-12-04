@@ -1,7 +1,7 @@
 ﻿namespace Humidity.Domain.Common;
 
 /// <summary>
-/// DTO с информацией о разгрузке машины и средней влажности.
+/// DTO с информацией о разгрузке машины и показателях влажности.
 /// Используется для интеграции с 1С.
 /// </summary>
 public class OneCVehicleUnloadDto
@@ -36,4 +36,16 @@ public class OneCVehicleUnloadDto
     /// null, если замеров нет.
     /// </summary>
     public double? AverageHumidity { get; set; }
+
+    /// <summary>
+    /// Минимальная влажность по всем замерам машины.
+    /// null, если замеров нет.
+    /// </summary>
+    public double? MinHumidity { get; set; }
+
+    /// <summary>
+    /// Максимальная влажность по всем замерам машины.
+    /// null, если замеров нет.
+    /// </summary>
+    public double? MaxHumidity { get; set; }
 }

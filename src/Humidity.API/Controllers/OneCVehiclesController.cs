@@ -7,7 +7,7 @@ namespace Humidity.API.Controllers;
 
 /// <summary>
 /// Контроллер для интеграции с 1С.
-/// Предоставляет данные о разгрузке машин и средней влажности.
+/// Предоставляет данные о разгрузке машин и показателях влажности.
 ///
 /// ВАЖНО ПРО ЧАСОВЫЕ ПОЯСА:
 /// Сервер 1С работает в часовом поясе Екатеринбурга (UTC+5).
@@ -28,17 +28,20 @@ public class OneCVehiclesController : ControllerBase
     }
 
     /// <summary>
-    /// Получить информацию о разгрузке машины и среднюю влажность по уникальному идентификатору 1С (ГУИД).
+    /// Получить информацию о разгрузке машины и показателях влажности
+    /// по уникальному идентификатору 1С (ГУИД).
     /// </summary>
     /// <param name="oneCGuid">Уникальный идентификатор записи из 1С.</param>
     /// <returns>
     /// DTO с полями:
-    ///  - OneCGuid;
+    ///  - OneCGuid — уникальный идентификатор 1С;
     ///  - BaleCount — количество выгруженных тюков;
     ///  - DamagedBaleCount — количество порванных тюков;
     ///  - WeightKg — вес выгруженного груза в килограммах;
     ///  - StackNumber — номер штабеля;
-    ///  - AverageHumidity — средняя влажность по замерам машины.
+    ///  - AverageHumidity — средняя влажность по замерам машины;
+    ///  - MinHumidity — минимальная влажность по замерам машины;
+    ///  - MaxHumidity — максимальная влажность по замерам машины.
     /// </returns>
     [HttpGet("unload-info/by-guid/{oneCGuid}")]
     [ProducesResponseType(typeof(OneCVehicleUnloadDto), 200)]
@@ -56,7 +59,7 @@ public class OneCVehiclesController : ControllerBase
     }
 
     /// <summary>
-    /// Получить информацию о разгрузке машин и среднюю влажность за период.
+    /// Получить информацию о разгрузке машин и показателях влажности за период.
     /// Период фильтруется по дате создания пропуска (Vehicle.Date).
     ///
     /// ВАЖНО: параметры from и to интерпретируются как локальное время 1С
@@ -71,12 +74,14 @@ public class OneCVehiclesController : ControllerBase
     /// <param name="to">Конец периода (включительно) в локальном времени 1С.</param>
     /// <returns>
     /// Коллекция DTO с полями:
-    ///  - OneCGuid;
+    ///  - OneCGuid — уникальный идентификатор 1С;
     ///  - BaleCount — количество выгруженных тюков;
     ///  - DamagedBaleCount — количество порванных тюков;
     ///  - WeightKg — вес выгруженного груза в килограммах;
     ///  - StackNumber — номер штабеля;
-    ///  - AverageHumidity — средняя влажность по замерам машины.
+    ///  - AverageHumidity — средняя влажность по замерам машины;
+    ///  - MinHumidity — минимальная влажность по замерам машины;
+    ///  - MaxHumidity — максимальная влажность по замерам машины.
     /// </returns>
     [HttpGet("unload-info/by-period")]
     [ProducesResponseType(typeof(IEnumerable<OneCVehicleUnloadDto>), 200)]

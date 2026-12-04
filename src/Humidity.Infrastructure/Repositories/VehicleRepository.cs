@@ -94,7 +94,7 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
         return await _context.Vehicles
             .AsNoTracking()
             .Where(v => EF.Functions.ILike(v.VehiclePlate, searchPattern))
-            .OrderByDescending(v => v.EntryDate) // Добавлена сортировка
+            .OrderByDescending(v => v.EntryDate) // Сортировка
             .ToListAsync(cancellationToken);
     }
 
@@ -107,7 +107,7 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
         return await _context.Vehicles
             .AsNoTracking()
             .Where(v => EF.Functions.ILike(v.Number, searchPattern))
-            .OrderByDescending(v => v.EntryDate) // Добавлена сортировка
+            .OrderByDescending(v => v.EntryDate) // Сортировка
             .ToListAsync(cancellationToken);
     }
 
@@ -157,7 +157,7 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
 
     /// <summary>
     /// Переопределение метода GetPagedAsync с сортировкой по EntryDate (новые первыми)
-    /// и использованием AsNoTracking() для read‑only запросов.
+    /// и использованием AsNoTracking() для read-only запросов.
     /// </summary>
     public override async Task<PagedResult<Vehicle>> GetPagedAsync(
         int pageNumber,
@@ -261,8 +261,7 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
 
         // Фильтр по диапазону даты въезда.
         // Применяем только если соответствующая граница задана.
-        // Включительно с обеих сторон — это согласуется с тем, как пользователь
-        // ожидает: «с 1 января 2024 по 31 декабря 2024» должно включать обе граничные даты.
+        // Включительно с обеих сторон.
         if (entryDateFrom.HasValue)
         {
             query = query.Where(v => v.EntryDate >= entryDateFrom.Value);
@@ -294,11 +293,12 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
     }
 
     /// <summary>
-    /// Получить информацию о разгрузке машины и среднюю влажность по уникальному идентификатору 1С (ГУИД).
+    /// Получить информацию о разгрузке машины и показателях влажности
+    /// по уникальному идентификатору 1С (ГУИД).
     /// </summary>
     /// <param name="oneCGuid">Уникальный идентификатор записи из 1С.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>DTO с информацией о разгрузке и средней влажности или null, если машина не найдена.</returns>
+    /// <returns>DTO с информацией о разгрузке и влажности или null, если машина не найдена.</returns>
     public async Task<OneCVehicleUnloadDto?> GetUnloadInfoByOneCGuidAsync(string oneCGuid, CancellationToken cancellationToken = default)
     {
         return await _context.Vehicles
@@ -311,21 +311,30 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
                 DamagedBaleCount = v.DamagedBaleCount,
                 WeightKg = v.WeightKg,
                 StackNumber = v.StackNumber,
+
                 AverageHumidity = v.Measurements.Any()
                     ? v.Measurements.Average(m => m.HumidityValue)
+                    : (double?)null,
+
+                MinHumidity = v.Measurements.Any()
+                    ? v.Measurements.Min(m => m.HumidityValue)
+                    : (double?)null,
+
+                MaxHumidity = v.Measurements.Any()
+                    ? v.Measurements.Max(m => m.HumidityValue)
                     : (double?)null
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>
-    /// Получить информацию о разгрузке машин и среднюю влажность за период.
+    /// Получить информацию о разгрузке машин и показателях влажности за период.
     /// Период фильтруется по дате создания пропуска (Vehicle.Date).
     /// </summary>
     /// <param name="from">Начало периода (включительно).</param>
     /// <param name="to">Конец периода (включительно).</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
-    /// <returns>Коллекция DTO с информацией о разгрузке и средней влажности.</returns>
+    /// <returns>Коллекция DTO с информацией о разгрузке и влажности.</returns>
     public async Task<IEnumerable<OneCVehicleUnloadDto>> GetUnloadInfoByPeriodAsync(
         DateTimeOffset from,
         DateTimeOffset to,
@@ -342,8 +351,17 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
                 DamagedBaleCount = v.DamagedBaleCount,
                 WeightKg = v.WeightKg,
                 StackNumber = v.StackNumber,
+
                 AverageHumidity = v.Measurements.Any()
                     ? v.Measurements.Average(m => m.HumidityValue)
+                    : (double?)null,
+
+                MinHumidity = v.Measurements.Any()
+                    ? v.Measurements.Min(m => m.HumidityValue)
+                    : (double?)null,
+
+                MaxHumidity = v.Measurements.Any()
+                    ? v.Measurements.Max(m => m.HumidityValue)
                     : (double?)null
             })
             .OrderBy(x => x.OneCGuid)
